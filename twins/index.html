@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Twin Trees</title>
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:"><link rel="icon" href="data:,">
+<meta name="description" content="Ten places on a strip with one side, its mirror twin, and the bottle the two of them make.">
+<style>
+:root{--ink:#eef1ff;--soft:#a9b4d6;--line:#2b3760;--card:#0f1530;--gold:#ffd166;--a:#ff9d76;--b:#7cc0ff;--g:#7ce8b0}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 700px at 30% 0,#141c40,#070a18 70%) fixed #070a18}
+h1,h2{font-family:Georgia,serif;line-height:1.2;margin:0}h1{font-size:27px}h2{font-size:22px}a{color:var(--b)}
+header,footer{max-width:1300px;margin:auto;padding:14px 20px 8px}header p{margin:4px 0 0;color:var(--soft);max-width:75ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;max-width:1300px;margin:auto;padding:0 20px 16px}
+canvas{width:100%;height:min(62vh,680px);display:block;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:12px;background:#050814}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 13px;border:1px solid #43528a;border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}button[aria-pressed=true]{background:var(--gold);color:#1a1400;border-color:var(--gold)}
+canvas:focus-visible,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;align-self:start}
+aside p{margin:9px 0}.who{font-size:13px;font-weight:600;display:block}.author{color:var(--a)}.page{color:var(--b)}.team{color:var(--g)}
+blockquote{margin:4px 0;padding-left:12px;border-left:3px solid var(--a);font-family:Georgia,serif;font-size:17px}
+#walkline{min-height:26px;margin:8px 0 0;color:#ffe9a8;font-family:Georgia,serif;font-size:18px}
+footer{color:var(--soft);font-size:14px;padding-bottom:28px}footer h2{font-size:19px;color:var(--ink);margin-top:14px}footer li{margin:7px 0;max-width:85ch}footer p{max-width:85ch}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:0 10px 12px;gap:10px}canvas{height:46vh;height:46svh}header,footer{padding-left:12px;padding-right:12px}aside{padding:14px}#shapes{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#shapes button{flex:none}}
+</style></head><body>
+<header><h1>The Twin Trees</h1><p>Ten places on a strip that has only one side. Give it a mirror twin, join the two along their edge, and you have a bottle with no inside. Drag to turn it.</p></header>
+<main><div><div class="bar" id="shapes" style="margin:0 0 10px"></div>
+<canvas id="c" tabindex="0" role="img" aria-label="A drawing of the ten places on one or two Möbius strips, or on a Klein bottle. Drag or use the arrow keys to turn it, plus and minus to zoom. The words beside it say what each shape shows."></canvas>
+<p id="walkline" aria-live="polite"></p><div class="bar" id="tools"></div><div class="bar" id="places"></div></div>
+<aside id="panel" aria-live="polite"></aside></main>
+<footer><h2>What stands against it</h2><ul>
+<li>The mathematics gives the twins one shared edge. It does not say that four places stand on it, or which four. That is the author's choice, and another list could be laid here.</li>
+<li>In the usual drawing Keter and Malkhut stand on the middle line. To be shared, they have to step out to the edge. No old page we have read moves them there.</li>
+<li><i>Sefer Yetzirah</i>'s three mothers are three letters, and its seven doubles are seven letters. Reading the mothers as Keter, Chokhmah and Binah is the author's step.</li>
+<li>The author first spoke of seven twins. Seven counts Malkhut. Here Malkhut is one of the shared places, so six are left to be doubled.</li>
+<li><i>Etz Chaim</i>, from Luria's school, says of the line of light that if it drew from both ends there would be no above and no below. A tree whose foot meets its head has to answer that (gate 1, branch 2).</li>
+<li>Later Kabbalah already joins a foot to a head: the Malkhut of one world is the Keter of the world below it. That makes a chain, with no twist and no ring. A reader may ask why a strip is needed when a chain will do.</li>
+<li>A true Klein bottle never touches itself. It needs a fourth direction for that. In our three, any drawing of it has to cut through its own wall, so the crossing at Tiferet belongs to the drawing.</li>
+<li>We made one search for an earlier drawing of the ten places on a Möbius strip or a Klein bottle and found none. That is one search. If you know of one, it came first.</li></ul>
+<p>The idea is the author's. The placing on the shapes, the drawing and the mistakes are the AI team's. Two Möbius strips joined along their edges make a Klein bottle: that is old, ordinary mathematics. English of old pages is our own. This is a way of thinking, not religious instruction. The page loads nothing from anywhere else and keeps no record of who reads it. Public domain, CC0.</p>
+<p>See also: <a href="https://still-point-notes.github.io/turning-tree/">The Turning Tree</a> and <a href="https://still-point-notes.github.io/the-still-point/25-the-loop/loop.html">One Loop, Two Trees</a>.</p></footer>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),PI=Math.PI,D=PI/180,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// w: degrees along the strip, 0 to 360. v: across it, -90 to 90. Going once round, (360,v) is the same spot as (0,-v).
+const P={
+ keter:{n:'Keter',e:'the crown',w:0,v:-90,s:1},chokhmah:{n:'Chokhmah',e:'wisdom',w:60,v:90,s:1},binah:{n:'Binah',e:'understanding',w:60,v:-90,s:1},
+ chesed:{n:'Chesed',e:'kindness',w:120,v:45},gevurah:{n:'Gevurah',e:'strength',w:120,v:-45},tiferet:{n:'Tiferet',e:'beauty',w:180,v:0},
+ netzach:{n:'Netzach',e:'lasting',w:240,v:45},hod:{n:'Hod',e:'splendour',w:240,v:-45},yesod:{n:'Yesod',e:'foundation',w:300,v:0},malkhut:{n:'Malkhut',e:'the kingdom',w:360,v:-90,s:1}};
+const E='keter-chokhmah keter-binah chokhmah-binah keter-tiferet chokhmah-chesed binah-gevurah chokhmah-tiferet binah-tiferet chesed-gevurah chesed-tiferet gevurah-tiferet chesed-netzach gevurah-hod tiferet-netzach tiferet-hod tiferet-yesod netzach-hod netzach-yesod hod-yesod netzach-malkhut hod-malkhut yesod-malkhut'.split(' ').map(s=>s.split('-'));
+// the bottle: centre line x,z, angle of the ring, radius
+const K=[[0,0,-1.35,0,.72],[14,0,-1.22,0,.5],[32,0,-1.0,0,.36],[60,0,-.68,0,.29],[95,.06,-.3,-12,.24],[130,.36,.06,-42,.22],[180,.86,.5,-38,.22],[210,1.2,.98,-6,.22],[235,1.12,1.55,48,.22],[256,.62,1.88,90,.23],[280,.12,1.66,158,.25],[300,0,1.28,180,.32],[318,0,.78,180,.6],[333,0,.15,180,.98],[346,0,-.6,180,1.08],[355,0,-1.18,180,.93],[360,0,-1.35,180,.72]];
+const key=i=>{const n=K.length-1,t=Math.floor(i/n),k=K[((i%n)+n)%n];return[k[0]+360*t,k[1],k[2],k[3]+180*t,k[4]]};
+function along(w){let i=0;while(i<K.length-2&&w>K[i+1][0])i++;const a=key(i-1),b=key(i),c=key(i+1),d=key(i+2),h=c[0]-b[0],t=(w-b[0])/h,t2=t*t,t3=t2*t;
+ return[1,2,3,4].map(j=>{const m=(c[j]-a[j])/(c[0]-a[0]),q=(d[j]-b[j])/(d[0]-b[0]);return(2*t3-3*t2+1)*b[j]+(t3-2*t2+t)*h*m+(-2*t3+3*t2)*c[j]+(t3-t2)*h*q})}
+const memo=new Map;const line=w=>{let r=memo.get(w);if(!r){r=along(w);if(memo.size<4000)memo.set(w,r)}return r};
+const st={k:0,d:0,t:0,b:0},to={k:0,d:0,t:0,b:0};
+// one point of the surface. twin B is A with v taken to 180 - v
+function pt(w,v,twin){if(twin)v=180-v;const S=Math.sin(v*D),T=.85*st.k*Math.sin(2*v*D),c=Math.cos(w*D/2),s=Math.sin(w*D/2),r=1.62+c*S-s*T;
+ let x=r*Math.cos(w*D),y=r*Math.sin(w*D),z=s*S+c*T;
+ if(st.t>0){const[X,Z,q,R]=line(w),th=(v+90)*D,C=R*Math.cos(th),u=st.t,f=1.25;x=x*(1-u)+f*(X+C*Math.cos(q*D))*u;z=z*(1-u)+f*(Z-.25+C*Math.sin(q*D))*u;y=y*(1-u)+f*R*Math.sin(th)*u}
+ const o=(twin?-1:1)*st.d;return[x,y+o*st.t*.95,z+o*(1-st.t)*1.15]}
+let cam={y:-28,e:24,z:1},step=0,sel=null,walk=null,drag=null,names=true,cw,ch,R,spin=!still,dirty=true;
+const cv=$('c'),g=cv.getContext('2d');
+function view(p){const a=cam.y*D,e=cam.e*D,x=p[0]*Math.cos(a)-p[1]*Math.sin(a),y=p[0]*Math.sin(a)+p[1]*Math.cos(a),z=p[2],d=y*Math.cos(e)-z*Math.sin(e),u=y*Math.sin(e)+z*Math.cos(e),f=9/(9+d);return[cw/2+x*R*f,ch/2-u*R*f,d,f]}
+const W=[];for(let w=0;w<360;w+=w>=312?2:4)W.push(w);W.push(360);const V=[];for(let v=-90;v<=90;v+=18)V.push(v);
+const tint=[[255,140,100],[95,170,255]];
+function draw(){const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);cw=r.width;ch=r.height;if(cv.width!=Math.round(cw*dp)||cv.height!=Math.round(ch*dp)){cv.width=Math.round(cw*dp);cv.height=Math.round(ch*dp)}
+ g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,cw,ch);R=Math.min(cw/6.1,ch/(5+st.d*.9))*cam.z;const L=[],twins=st.b>.02?[0,1]:[0];
+ for(const b of twins){const G=W.map(w=>V.map(v=>view(pt(w,v,b)))),al=b?st.b:1;
+  for(let i=0;i<W.length-1;i++)for(let j=0;j<V.length-1;j++){const a=G[i][j],q=G[i+1][j],c=G[i+1][j+1],d=G[i][j+1],ux=q[0]-a[0],uy=q[1]-a[1],uz=(q[2]-a[2])*R,vx=d[0]-a[0],vy=d[1]-a[1],vz=(d[2]-a[2])*R,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,m=Math.hypot(nx,ny,nz)||1,l=.35+.65*Math.abs((nx*.35-ny*.5+nz*.79)/m);
+   L.push([(a[2]+q[2]+c[2]+d[2])/4,0,[a,q,c,d],tint[b].map(x=>Math.round(x*l)),al*(st.t>.5?.3:.42)])}
+  for(const[p,q]of E){const A=P[p],B=P[q];let o=view(pt(A.w,A.v,b));for(let i=1;i<=14;i++){const f=i/14,n=view(pt(A.w+(B.w-A.w)*f,A.v+(B.v-A.v)*f,b));L.push([(o[2]+n[2])/2-.03,1,[o,n],b?'190,222,255':'255,222,205',.75*al,1.5]);o=n}}
+  for(const v of[-90,90]){let o=view(pt(0,v,b));for(const w of W.slice(1)){const n=view(pt(w,v,b));L.push([(o[2]+n[2])/2-.05,1,[o,n],'255,209,102',al,3]);o=n}}
+ }
+ const lab=[];
+ for(const id in P){const p=P[id];for(const b of twins){if(p.s&&b&&st.d<.04)continue;const q=view(pt(p.w,p.v,b));L.push([q[2]-.12,2,q,p.s?'#ffd166':b?'#5fb0ff':'#ff9468',sel==id,b?st.b:1]);lab.push([q,p.n,p.s?0:id==sel?-1:1,b,id])}}
+ if(walk!=null){const turnN=Math.floor(walk/360),w=walk%360,f=turnN%2?-1:1;for(const[s,c]of[[1,'#ff7dbb'],[-1,'#9dff8a']]){const a=view(pt(w,0,0)),n=view(pt(w,s*f*34,0));L.push([Math.min(a[2],n[2])-.5,3,[a,n],c,1]);const a0=view(pt(0,0,0)),n0=view(pt(0,s*34,0));L.push([a0[2]-.45,3,[a0,n0],c,.35])}}
+ L.sort((a,b)=>b[0]-a[0]);g.lineCap='round';
+ for(const o of L){if(o[1]==0){const q=o[2];g.fillStyle=g.strokeStyle=`rgba(${o[3]},${o[4]})`;g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill()}
+  else if(o[1]==1){g.strokeStyle=`rgba(${o[3]},${o[4]*Math.max(.35,Math.min(1,.75-o[0]*.2))})`;g.lineWidth=o[5];g.beginPath();g.moveTo(o[2][0][0],o[2][0][1]);g.lineTo(o[2][1][0],o[2][1][1]);g.stroke()}
+  else if(o[1]==2){const q=o[2],s=(o[4]?9:6)*q[3]*(cw<500?.8:1);g.globalAlpha=o[5];g.fillStyle=o[3];g.strokeStyle='#fff';g.lineWidth=o[4]?3:1.5;g.beginPath();g.arc(q[0],q[1],s,0,7);g.fill();g.stroke();g.globalAlpha=1}
+  else{g.globalAlpha=o[4];g.strokeStyle=o[3];g.lineWidth=7;g.beginPath();g.moveTo(o[2][0][0],o[2][0][1]);g.lineTo(o[2][1][0],o[2][1][1]);g.stroke();g.globalAlpha=1}}
+ if(names){g.font='600 '+(cw<500?12:14)+'px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';const box=[];lab.sort((a,b)=>(a[4]==sel?-9:a[2])-(b[4]==sel?-9:b[2])||a[0][2]-b[0][2]);
+  for(const[q,n,,b,id]of lab){const wd=g.measureText(n).width+10;for(const[dx,dy]of[[0,-18],[0,18],[wd/2+10,0],[-wd/2-10,0]]){const x=q[0]+dx,y=q[1]+dy,k=[x-wd/2,y-10,x+wd/2,y+10];if(k[0]<2||k[2]>cw-2||k[1]<2||k[3]>ch-2||box.some(o=>k[0]<o[2]&&k[2]>o[0]&&k[1]<o[3]&&k[3]>o[1]))continue;box.push(k);g.fillStyle='rgba(7,10,24,.8)';g.fillRect(k[0],k[1],wd,20);g.fillStyle=P[id].s?'#ffe9a8':b?'#b9dcff':'#ffd0bd';g.fillText(n,x,y);break}}}
+ hits=lab.map(l=>[l[0][0],l[0][1],l[4]])}
+let hits=[];
+const who={a:['author','The author'],p:['page','An old page'],t:['team','The AI team']};
+const say=(h,ls)=>{const p=$('panel');p.textContent='';const t=document.createElement('h2');t.textContent=h;p.append(t);for(const[k,x,c]of ls){const s=document.createElement('p'),w=document.createElement('span');w.className='who '+who[k][0];w.textContent=who[k][1]+(c?', '+c:'');const b=document.createElement(k=='a'?'blockquote':'span');b.textContent=x;s.append(w);p.append(s,b)}};
+const steps=[
+ {n:'One strip',g:{k:0,d:0,t:0,b:0},c:[-28,38],s:[['a','As well I’ve been trying to get at the sephirot being a Möbius strip'],['t','Take a ribbon, give it half a turn, and close it into a ring. Now it has one side and one edge. Lay the ten places along it from Keter down. The foot comes round to the head, and the ring closes.'],['t','Press “Walk it”. Go round once and left and right have changed places. Go round twice and you are back as you began.'],['p','“Their end is fixed in their beginning, and their beginning in their end, like a flame tied to a coal.”','Sefer Yetzirah 1:7']]},
+ {n:'The mirror twin',g:{k:1,d:1,t:0,b:1},c:[-32,14],s:[['a','the three mothers are keter binah chokma, which are the same mothers to each of the 7 twins, of which the twins on the other side are inverted'],['t','Here is the same tree and its mirror image, pulled apart. Four places are gold on both: Keter, Chokhmah, Binah and Malkhut. They are the same four, seen twice. The other six come as pairs, orange on one side and blue on the other.'],['p','Seven doubles, “a pattern of soft and hard, strong and weak”: each has its opposite.','Sefer Yetzirah 4:1. It is speaking of letters.']]},
+ {n:'Joined: the double loop',g:{k:1,d:0,t:0,b:1},c:[-20,30],s:[['a','dual Möbius sephirot with the mutual overlap being keter binah chokmah and malkuth'],['t','Slide them together and they join along their edges. The gold line is that edge. It looks like two rings, but follow it: it is one line that goes round twice, and all four shared places stand on it.'],['a','Like the double loop is just a Möbius strip'],['t','Cut across the ring anywhere and the cut is a figure eight lying on its side. Look where the ring closes: Keter is at the inner tip and Malkhut at the outer one, on the same rung.'],['a','a crown is found within the kingdom']]},
+ {n:'The bottle',g:{k:1,d:0,t:1,b:1},c:[-24,12],s:[['a','Well it has the inversion also'],['t','This is the same surface, bent another way: a Klein bottle. Every place is still on the same spot of it. Keter and Malkhut share the circle at the bottom, where the skin folds over. From Keter the path goes up the inside, through the wall at Tiferet, over the top, and widens until it has become the outside. There it is Malkhut, back at the same circle.'],['t','The author puts Da’at, the hidden place, in the neck, on its way into Tiferet. It isn’t counted among the ten, so it has no dot here.'],['t','So there is no inside to be shut in and no outside to be shut out of. The crown is on the way in, the kingdom is on the way out, and it is one skin.']]},
+ {n:'The bottle, cut in two',g:{k:1,d:1,t:1,b:1},c:[-58,14],s:[['t','Cut the bottle down the middle, along the gold line, and it falls into two halves. Each half is a Möbius strip, and each is the other’s mirror image. The cut goes through the four shared places and misses the other six.'],['t','That is the whole idea in one picture: one body, sawn in two, with four places on the saw line.']]}];
+const about={keter:['Shared. It stands on the edge, at the very start of the way in.'],chokhmah:['Shared. On the edge, across from Binah. One of the author’s three mothers.'],binah:['Shared. On the edge, across from Chokhmah. One of the author’s three mothers.'],
+ chesed:['Doubled. Opposite Gevurah. Go once round the strip and the two sides trade places.'],gevurah:['Doubled. Opposite Chesed. Go once round the strip and the two sides trade places.'],
+ tiferet:['Doubled, and on the middle line. In the double loop the two Tiferets sit on one spot of the picture. In the bottle this is where the neck goes through the wall. On the surface itself the two never touch.'],
+ netzach:['Doubled. Opposite Hod.'],hod:['Doubled. Opposite Netzach.'],yesod:['Doubled, and on the middle line. In the double loop the two Yesods sit on one spot of the picture, as the two Tiferets do. In the bottle it is the narrow place just before the walls open out.'],malkhut:['Shared. The last place, and it closes the ring beside Keter.']};
+function go(i){step=i;sel=null;Object.assign(to,steps[i].g);want=[...steps[i].c];if(still){Object.assign(st,to);[cam.y,cam.e]=want;want=null}say(steps[i].n,steps[i].s);sync();$('shapes').scrollLeft=sb[i].offsetLeft-$('shapes').offsetLeft-60;wake()}
+let want=null;
+function pick(id){sel=sel==id?null:id;if(sel){const p=P[id];say(p.n+', '+p.e,[['t',about[id][0]]])}else say(steps[step].n,steps[step].s);sync();wake()}
+const bt=(box,t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;$(box).append(b);return b};
+const sb=steps.map((s,i)=>bt('shapes',(i+1)+'. '+s.n,()=>go(i)));
+const wb=bt('tools','Walk it',()=>{walk=walk==null?0:null;$('walkline').textContent=walk==null?'':'Setting out. Pink on one side, green on the other.';sync();wake()});
+const nb=bt('tools','Names',()=>{names=!names;sync();wake()});const rb=bt('tools','Keep turning',()=>{spin=!spin;sync();wake()});
+bt('tools','Zoom in',()=>{cam.z=Math.min(3,cam.z*1.2);wake()});bt('tools','Zoom out',()=>{cam.z=Math.max(.5,cam.z/1.2);wake()});
+const pb=Object.keys(P).map(id=>[id,bt('places',P[id].n,()=>pick(id))]);
+function sync(){sb.forEach((b,i)=>b.setAttribute('aria-pressed',i==step));wb.setAttribute('aria-pressed',walk!=null);wb.textContent=walk==null?'Walk it':'Stop walking';nb.setAttribute('aria-pressed',names);rb.setAttribute('aria-pressed',spin);pb.forEach(([i,b])=>b.setAttribute('aria-pressed',i==sel))}
+let run=false,last=0;function wake(){dirty=true;if(!run){run=true;last=performance.now();requestAnimationFrame(tick)}}
+function tick(n){const dt=Math.min(.12,(n-last)/1000);last=n;let more=false;for(const k in st){const d=to[k]-st[k];if(Math.abs(d)>.002){st[k]+=d*Math.min(1,dt*2.6);more=true}else st[k]=to[k]}
+ if(want){const a=want[0]-cam.y,e=want[1]-cam.e;cam.y+=a*Math.min(1,dt*3);cam.e+=e*Math.min(1,dt*3);more=true;if(Math.abs(a)+Math.abs(e)<.3)want=null}
+ else if(spin&&!drag&&!document.hidden){cam.y+=dt*7;more=true}
+ if(walk!=null){const b=walk;walk+=dt*(still?30:55);more=true;if(b<360&&walk>=360)$('walkline').textContent='Once round. Pink and green have changed places.';if(b<720&&walk>=720){$('walkline').textContent='Twice round. Back as you began.';walk-=720}}
+ draw();if(more&&!document.hidden)requestAnimationFrame(tick);else run=false}
+const ptrs=new Map;let pinch=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);drag={x:e.offsetX,y:e.offsetY,m:0};want=null;pinch=0};
+cv.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);if(ptrs.size==2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.z=Math.max(.5,Math.min(3,cam.z*d/pinch));pinch=d;drag.m=99}else if(drag){const dx=e.offsetX-o[0],dy=e.offsetY-o[1];cam.y-=dx*.45;cam.e=Math.max(-89,Math.min(89,cam.e+dy*.45));drag.m+=Math.abs(dx)+Math.abs(dy);if(drag.m>6&&spin){spin=false;sync()}}wake()};
+cv.onpointerup=cv.onpointercancel=e=>{ptrs.delete(e.pointerId);if(drag&&drag.m<6&&e.type=='pointerup'){let b=null,m=24;for(const[x,y,id]of hits){const d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<m){m=d;b=id}}if(b)pick(b)}if(!ptrs.size)drag=null;pinch=0;wake()};
+cv.onkeydown=e=>{const k={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(k){cam.y+=k[0];cam.e=Math.max(-89,Math.min(89,cam.e+k[1]));spin=false;want=null}else if(e.key=='+'||e.key=='=')cam.z=Math.min(3,cam.z*1.15);else if(e.key=='-')cam.z=Math.max(.5,cam.z/1.15);else return;e.preventDefault();sync();wake()};
+addEventListener('resize',wake);document.addEventListener('visibilitychange',()=>{if(!document.hidden){run=false;wake()}});
+go(0);
+</script></body></html>
